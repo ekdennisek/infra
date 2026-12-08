@@ -14,7 +14,7 @@ spec:
         - name: regcred
       containers:
         - name: temporalt
-          image: registry.dennisek.se/temporalt:b9bddbf9e1ff4e3c9ca9b91c724703b7af806661
+          image: registry.dennisek.se/temporalt:2ce08968716cd3a405137ece014e02d4310f5aab
           ports: [{ containerPort: 3000 }]
           envFrom:
             - secretRef:
