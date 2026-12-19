@@ -14,7 +14,7 @@ spec:
         - name: regcred
       containers:
         - name: korthyllan
-          image: registry.dennisek.se/korthyllan:55b75b9c27ae32c4667fb8c1e4d95e99e7d6adcf
+          image: registry.dennisek.se/korthyllan:6ad800502f3212f0bc739aa5ef804a7891579d70
           ports: [{ containerPort: 3000 }]
           envFrom:
             - secretRef:
