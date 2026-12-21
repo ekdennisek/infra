@@ -32,7 +32,7 @@
   vars_files:
     - nextcloud-secrets.yml
   vars:
-    nextcloud_version: 34.0.3
+    nextcloud_version: 35.0.4
     nextcloud_tarball: https://download.nextcloud.com/server/releases/nextcloud-{{ nextcloud_version }}.tar.bz2
     nextcloud_host: nextcloud.dennisek.se
     eods_host: eods.dennisek.se
@@ -51,7 +51,7 @@
     s3_bucket: nextcloud
     s3_region: garage
     # Pin to a release tag; bump and re-run to upgrade the document server.
-    eods_image: ghcr.io/euro-office/documentserver:v9.3.4-hotfix.1
+    eods_image: ghcr.io/euro-office/documentserver:v9.3.10
     eods_port: 8080 # host port; the container listens on 80
     # Requests arrive via Traefik, whose pods egress with their node's IP
     # (Calico natOutgoing). Trust the k8s nodes so X-Forwarded-For is used.
