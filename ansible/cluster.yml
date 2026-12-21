@@ -90,10 +90,25 @@
             name: default
           spec: {}
 
+    # Bootstrap only. The operator fills in defaults in the IP pools and takes
+    # ownership of the whole ipPools list, so re-applying conflicts; and the
+    # pool CIDR cannot change after install anyway. Calico upgrades replace
+    # the CRDs and the operator above, not this.
+    - name: Check for an existing Calico installation
+      ansible.builtin.command: >
+        kubectl --kubeconfig /etc/kubernetes/admin.conf get
+        installations.operator.tigera.io default
+      register: calico_installation
+      changed_when: false
+      failed_when: >-
+        calico_installation.rc != 0 and
+        'NotFound' not in calico_installation.stderr
+
     - name: Apply Calico installation
       ansible.builtin.command: >
         kubectl --kubeconfig /etc/kubernetes/admin.conf apply --server-side -f
         /root/calico-installation.yaml
+      when: calico_installation.rc != 0
 
     - name: Generate worker join command
       ansible.builtin.command: kubeadm token create --print-join-command
@@ -123,7 +138,12 @@
     # Reserved on the LAN for LoadBalancer services — keep out of DHCP scope.
     metallb_pool: 10.130.0.50-10.130.0.54
     helm_version: v3.19.4
-    traefik_chart_version: 41.4.0 # Traefik v3.7.12
+    traefik_chart_version: 43.3.1 # ships Traefik v3.8.2
+    # Runs a newer Traefik than the chart ships: v3.8.3 carries security
+    # fixes no chart release includes yet. Patch releases within a minor
+    # need no chart changes. Set it to "" (the chart's own version) once the
+    # chart is bumped to a release that ships this version or later.
+    traefik_image_tag: v3.8.3
     argocd_chart_version: 10.4.1 # Argo CD v3.5.2
     argocd_host: argocd.lab.local
     sealed_secrets_chart_version: 2.19.3 # controller v0.39.1
@@ -202,12 +222,27 @@
       ansible.builtin.command: helm repo update traefik
       changed_when: false
 
+    # Helm installs a chart's CRDs on first install but never upgrades them,
+    # so apply this chart version's CRDs before every install or upgrade.
+    # Server-side with --force-conflicts, because Helm owns their fields.
+    - name: Apply Traefik CRDs
+      ansible.builtin.shell: >
+        set -o pipefail &&
+        helm show crds traefik/traefik --version {{ traefik_chart_version }} |
+        kubectl --kubeconfig /etc/kubernetes/admin.conf apply
+        --server-side --force-conflicts -f -
+      args:
+        executable: /bin/bash
+
     - name: Write Traefik values
       ansible.builtin.copy:
         dest: /root/traefik-values.yaml
         content: |
           service:
-            type: LoadBalancer  # IP comes from the MetalLB pool
+            spec:
+              type: LoadBalancer  # IP comes from the MetalLB pool
+          image:
+            tag: {{ traefik_image_tag }}
 
     # upgrade --install is idempotent; helm bumps the release revision on
     # every run, which is cosmetic.
