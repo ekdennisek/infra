@@ -43,9 +43,12 @@ locals {
   ubuntu_release = "26.04"
   # Pin to a dated release, not "current", so the template is reproducible.
   # Grab the checksum from the SHA256SUMS file next to the image.
-  image_url      = "https://cloud-images.ubuntu.com/releases/${local.ubuntu_release}/release-20260731/ubuntu-${local.ubuntu_release}-server-cloudimg-amd64.img"
-  image_checksum = "9dc7c5363c0146a08ba0c9aa834d82c2c6dfbb1c471ad9a2f0aba1189e21be05"
-  k8s_version    = "1.31"
+  image_url      = "https://cloud-images.ubuntu.com/releases/${local.ubuntu_release}/release-20261212/ubuntu-${local.ubuntu_release}-server-cloudimg-amd64.img"
+  image_checksum = "3deac6366b7ab3a2f0c60e96292362ec707ea245c8a5d3cbdff02f5afaa6f1c0"
+  # Minor version only: the vendor-data installs the latest patch from the
+  # pkgs.k8s.io repo for it. Stay within Calico's tested range (see
+  # calico_version in ansible/cluster.yml).
+  k8s_version    = "1.37"
   template_name  = "ubuntu-2604-k8s-${replace(local.k8s_version, ".", "")}"
 }
 
