@@ -32,7 +32,7 @@
   vars:
     # 3.13 is the LTS line (supported until 2027-07-31). Bump and re-run to
     # upgrade; the checksum comes from the release's sha256sums.txt.
-    prom_version: 3.13.3
+    prom_version: 3.13.7
     prom_release: https://github.com/prometheus/prometheus/releases/download/v{{ prom_version }}
     prom_dist: prometheus-{{ prom_version }}.linux-amd64
     prom_data_dir: /var/lib/prometheus
