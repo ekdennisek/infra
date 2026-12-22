@@ -78,7 +78,7 @@ locals {
 
   # Garage. Static musl binary from the official release server; bump the
   # version here for new VMs, see README for upgrading a running one.
-  garage_version = "v2.3.0"
+  garage_version = "v2.6.0"
   garage_url     = "https://garagehq.deuxfleurs.fr/_releases/${local.garage_version}/x86_64-unknown-linux-musl/garage"
   # Layout: how much of the data disk Garage may use, and the zone name.
   # Slightly under the disk size to leave room for metadata and snapshots.
